@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone 15 Pro - Full Status Bar</title>
+    <style>
+        :root {
+            --island-bg: #000000;
+            --ios-blue: #007aff;
+            --ios-green: #34c759;
+            --glass: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #000;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+        }
+
+        #wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s ease-out;
+        }
+
+        .iphone {
+            width: 430px; 
+            height: 932px;
+            background: #1c1c1e;
+            border-radius: 68px;
+            padding: 12px;
+            position: relative;
+            box-shadow: 0 0 0 4px #333, 0 40px 100px rgba(0,0,0,0.9);
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2564&auto=format&fit=crop') center/cover;
+            border-radius: 56px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* STATUS BAR (LEFT TIME, RIGHT BATTERY) */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 32px 0;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            z-index: 2000;
+            position: relative;
+        }
+
+        .status-left { width: 60px; }
+        .status-right { 
+            display: flex; 
+            align-items: center; 
+            gap: 6px;
+            width: 85px;
+            justify-content: flex-end;
+        }
+
+        .battery-container {
+            width: 25px;
+            height: 12px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 3px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 1px;
+        }
+        .battery-level {
+            height: 100%;
+            width: 88%; /* Battery percentage visual */
+            background: #fff;
+            border-radius: 1px;
+        }
+        .battery-tip {
+            width: 2px;
+            height: 4px;
+            background: rgba(255,255,255,0.4);
+            position: absolute;
+            right: -4px;
+            border-radius: 0 1px 1px 0;
+        }
+
+        /* DYNAMIC ISLAND */
+        .island-anchor {
+            position: absolute;
+            top: 11px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        .island {
+            width: 125px;
+            height: 37px;
+            background: var(--island-bg);
+            border-radius: 20px;
+            transition: all 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 12px;
+            cursor: pointer;
+            color: white;
+            overflow: hidden;
+        }
+
+        .island.expanded {
+            width: 380px;
+            height: 90px;
+            border-radius: 40px;
+            padding: 20px;
+        }
+
+        /* NOTIFICATIONS & BUTTONS */
+        .notif-container { flex: 1; display: flex; align-items: flex-end; padding: 0 20px 20px 20px; }
+        .notification { width: 100%; background: var(--glass); backdrop-filter: blur(30px); border-radius: 30px; padding: 20px; color: white; border: 1px solid rgba(255, 255, 255, 0.1); }
+        .hidden { display: none !important; }
+        .btn-ios { margin-top: 15px; width: 100%; padding: 14px; border: none; border-radius: 15px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.1s; }
+        .btn-blue { background: var(--ios-blue); color: white; }
+        .btn-green { background: var(--ios-green); color: white; }
+
+        /* CLOCK & BOTTOM */
+        .lock-content { padding-top: 40px; text-align: center; color: white; }
+        #big-time { font-size: 105px; font-weight: 700; letter-spacing: -3px; }
+        .bottom-shelf { height: 140px; display: flex; justify-content: space-between; align-items: center; padding: 0 50px; position: relative; }
+        .tool-circle { width: 52px; height: 52px; background: rgba(0,0,0,0.3); backdrop-filter: blur(20px); border-radius: 50%; display: flex; justify-content: center; align-items: center; color: white; font-size: 22px; }
+        .home-indicator { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 135px; height: 5px; background: #fff; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="wrapper">
+    <div class="iphone">
+        <div class="screen">
+            
+            <!-- Dynamic Island -->
+            <div class="island-anchor">
+                <div class="island" id="island">
+                    <div id="mini-music" style="color: #ff3b30; font-size: 12px;">▶</div>
+                    <div id="island-full" style="display: none; width: 100%; align-items: center;">
+                        <div style="width: 50px; height: 50px; background: #ff0000; border-radius: 8px; display: flex; align-items: center; justify-content: center;">▶</div>
+                        <div style="flex: 1; margin-left: 15px; color: white;">
+                            <h5 style="font-size: 14px;">Reyweb Pro Music</h5>
+                            <p style="font-size: 12px; opacity: 0.6;">Now Streaming</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Bar -->
+            <div class="status-bar">
+                <div class="status-left" id="corner-time">08:56</div>
+                <div class="status-right">
+                    <span>📶</span>
+                    <span style="font-size: 12px; margin-right: 2px;">88%</span>
+                    <div class="battery-container">
+                        <div class="battery-level"></div>
+                        <div class="battery-tip"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Lock Screen -->
+            <div class="lock-content">
+                <div id="date" style="font-size: 22px; font-weight: 500;">Wednesday, May 13</div>
+                <div id="big-time">08:56</div>
+            </div>
+
+            <!-- Notifications -->
+            <div class="notif-container">
+                <div class="notification" id="subNotif">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; opacity: 0.7;">
+                        <div style="width: 24px; height: 24px; background: #ff0000; border-radius: 6px; display: flex; justify-content: center; align-items: center; color: white;">▶</div>
+                        <span>YouTube • Reyweb Pro</span>
+                    </div>
+                    <h4>Subscribe to Reyweb Pro</h4>
+                    <p style="font-size: 14px; opacity: 0.8;">Don't miss our latest Sigma Web Dev tutorials!</p>
+                    <button class="btn-ios btn-blue" id="subBtn">Subscribe to Channel</button>
+                </div>
+
+                <div class="notification hidden" id="thankYouNotif">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; opacity: 0.7;">
+                        <div style="width: 24px; height: 24px; background: var(--ios-green); border-radius: 6px; display: flex; justify-content: center; align-items: center; color: white;">✓</div>
+                        <span>System • Success</span>
+                    </div>
+                    <h4>Thank You!</h4>
+                    <p style="font-size: 14px; opacity: 0.8;">Ready to enter the Sigma level?</p>
+                    <button class="btn-ios btn-green" id="forYouBtn">For You</button>
+                </div>
+            </div>
+
+            <!-- Bottom Tools -->
+            <div class="bottom-shelf">
+                <div class="tool-circle">🔦</div>
+                <div class="tool-circle">📷</div>
+                <div class="home-indicator"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. AUTO-FIT
+    function autoScale() {
+        const wrap = document.getElementById('wrapper');
+        const scale = (window.innerHeight - 50) / 932;
+        wrap.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', autoScale);
+    autoScale();
+
+    // 2. LIVE CLOCK (Updates corner and main clock)
+    function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+        document.getElementById('big-time').textContent = timeStr;
+        document.getElementById('corner-time').textContent = timeStr;
+        
+        const options = { weekday: 'long', month: 'long', day: 'numeric' };
+        document.getElementById('date').textContent = now.toLocaleDateString('en-US', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // 3. ISLAND EXPAND
+    const island = document.getElementById('island');
+    island.onclick = () => {
+        island.classList.toggle('expanded');
+        const full = document.getElementById('island-full');
+        const mini = document.getElementById('mini-music');
+        if(island.classList.contains('expanded')) {
+            setTimeout(() => { full.style.display = 'flex'; mini.style.display = 'none'; }, 150);
+        } else {
+            full.style.display = 'none'; mini.style.display = 'block';
+        }
+    };
+
+    // 4. BUTTON LOGIC
+    document.getElementById('subBtn').onclick = () => {
+        window.open('https://www.youtube.com/@Reywebprohtml', '_blank');
+        document.getElementById('subNotif').classList.add('hidden');
+        document.getElementById('thankYouNotif').classList.remove('hidden');
+    };
+
+    document.getElementById('forYouBtn').onclick = () => {
+        window.location.href = 'sigma.html';
+    };
+</script>
+
+</body>
+</html>
